@@ -25,6 +25,15 @@ st.set_page_config(
 )
 
 @st.cache_resource
+def _store_ready() -> bool:
+    """True only if all three collections exist and contain data."""
+    try:
+        import chromadb
+        client = chromadb.PersistentClient(path="chroma_store")
+        return all(client.get_collection(n).count() > 0
+                   for n in ("faq", "tickets", "guides"))
+    except Exception:
+        return False
 def get_chain():
     return build_chain()
 
